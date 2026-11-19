@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - Flask + MySQL</title>
+</head>
+<body>
+    <h1>Профиль пользователя</h1>
+    {% if user %}
+        <p><strong>ID:</strong> {{ user.id }}</p>
+        <p><strong>Имя пользователя:</strong> {{ user.user_name }}</p>
+        <p><strong>Пароль (зашифрованный):</strong> *{{ user.user_password[:4] }}*</p>
+    {% else %}
+        <p>Ошибка получения данных</p>
+    {% endif %}
+    <a href="/logout">Выйти</a>
+</body>
+</html>
