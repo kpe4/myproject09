@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login - Flask + MySQL</title>
+    <title>Login</title>
 </head>
 <body>
     {% if error %}
@@ -9,8 +9,8 @@
     {% endif %}
     <h1>Вход в систему</h1>
     <form method="POST" action="/login">
-        <input type="text" name="username" placeholder="Имя пользователя" required autofocus><br>
-        <input type="password" name="password" placeholder="Пароль" required><br>
+        Имя пользователя: <input type="text" name="username" placeholder="Имя пользователя" required autofocus><br>
+        Пароль: <input type="password" name="password" placeholder="Пароль" required><br>
         <button type="submit">Войти</button>
     </form>
 </body>
