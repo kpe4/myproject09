@@ -136,3 +136,8 @@ input[type=submit] {
     align-self: start;
     min-width: 10em;
 }
+.flash.error {
+    background-color: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+}

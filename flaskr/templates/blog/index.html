@@ -9,6 +9,7 @@
 {% endblock %}
 
 {% block content %}
+<p>Количество публикаций: {{ posts|length }}</p>
 <form method="get">
   <input type="hidden" name="sort" value="{{ sort }}">
   <input type="text" name="search" placeholder="Поиск по названию" value="{{ search }}">

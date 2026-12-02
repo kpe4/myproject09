@@ -1,4 +1,4 @@
-
+import sqlite3
 from flask import (
     Blueprint, flash, g, redirect, render_template, request, url_for
 )
@@ -62,32 +62,39 @@ def create():
             error = 'Такого тега не существует.'
 
         if error is not None:
-            flash(error)
+            flash(error, 'error')
         else:
             db = get_db()
+
+    try:
+        db.execute(
+            'INSERT INTO post (title, body, author_id) VALUES (?, ?, ?)',
+            (title, body, g.user['id'])
+        )
+        post_id = db.execute('SELECT last_insert_rowid()').fetchone()[0]
+
+        for tag in selected_tags:
+            tag = next(t for t in allowed_tags if t.lower() == tag.lower())
             db.execute(
-                'INSERT INTO post (title, body, author_id) VALUES (?, ?, ?)',
-                (title, body, g.user['id'])
+                'INSERT OR IGNORE INTO tag (name) VALUES (?)',
+                (tag,)
             )
-            post_id = db.execute('SELECT last_insert_rowid()').fetchone()[0]
+            tag_id = db.execute(
+                'SELECT id FROM tag WHERE name = ?',
+                (tag,)
+            ).fetchone()['id']
+            db.execute(
+                'INSERT OR IGNORE INTO post_tag (post_id, tag_id) VALUES (?, ?)',
+                (post_id, tag_id)
+            )
 
-            for tag in selected_tags:
-                tag = next(t for t in allowed_tags if t.lower() == tag.lower())
-                db.execute(
-                    'INSERT OR IGNORE INTO tag (name) VALUES (?)',
-                    (tag,)
-                )
-                tag_id = db.execute(
-                    'SELECT id FROM tag WHERE name = ?',
-                    (tag,)
-                ).fetchone()['id']
-                db.execute(
-                    'INSERT OR IGNORE INTO post_tag (post_id, tag_id) VALUES (?, ?)',
-                    (post_id, tag_id)
-                )
+        db.commit()
+    except sqlite3.Error:
+        db.rollback()
+        flash('Не удалось сохранить публикацию.', 'error')
+        return redirect(url_for('blog.create'))
 
-            db.commit()
-            return redirect(url_for('blog.index'))
+    return redirect(url_for('blog.index'))
 
     return render_template('blog/create.html')
 
@@ -124,7 +131,7 @@ def update(id):
             error = 'Title is required.'
 
         if error is not None:
-            flash(error)
+            flash(error, 'error')
         else:
             db = get_db()
             db.execute(
