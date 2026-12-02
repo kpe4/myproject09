@@ -1,0 +1,59 @@
+
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Posts{% endblock %}</h1>
+  {% if g.user %}
+    <a class="action" href="{{ url_for('blog.create') }}">New</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<form method="get">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="text" name="search" placeholder="Поиск по названию" value="{{ search }}">
+  <button type="submit">Найти</button>
+</form>
+<form method="get">
+  <label for="sort">Сортировка:</label>
+  <select name="sort" id="sort" onchange="this.form.submit()">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+    <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+  </select>
+</form>
+  {% for post in posts %}
+    <article class="post">
+      <header>
+        <div>
+          <h1>{{ post['title'] }}</h1>
+          <div class="about">by <a href="{{ url_for('blog.user_posts', username=post['username']) }}">{{ post['username'] }}</a> on {{ post['created'].strftime('%Y-%m-%d') }}</div>
+        </div>
+        {% if g.user and g.user['id'] == post['author_id'] %}
+          <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
+        {% endif %}
+      </header>
+      <p class="body">{{ post['body'] }}</p>
+      {% if post_tags[post['id']] %}
+        <div class="tags">
+            {% for tag in post_tags[post['id']] %}
+            <span>#{{ tag['name'] }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+      <form action="{{ url_for('blog.like', id=post['id']) }}" method="post">
+        <button type="submit">
+          {% if post['liked'] %}
+            ❤️
+          {% else %}
+            🤍
+          {% endif %}
+          {{ post['like_count'] }}
+        </button>
+      </form>
+
+    </article>
+    {% if not loop.last %}
+      <hr>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

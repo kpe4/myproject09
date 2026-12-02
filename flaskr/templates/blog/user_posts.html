@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>Публикации пользователя {{ user['username'] }}</h1>
+{% endblock %}
+
+{% block content %}
+  {% for post in posts %}
+    <article class="post">
+      <header>
+        <h1>{{ post['title'] }}</h1>
+        <div class="about">
+          {{ post['created'].strftime('%Y-%m-%d %H:%M:%S') }}
+        </div>
+      </header>
+      <p class="body">{{ post['body'] }}</p>
+    </article>
+  {% else %}
+    <p>У пользователя пока нет публикаций.</p>
+  {% endfor %}
+{% endblock %}
